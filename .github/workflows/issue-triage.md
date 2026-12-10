@@ -6,8 +6,9 @@ description: |
 
 on:
   issues:
-    types: [opened, reopened]
+    types: [opened]
   reaction: eyes
+  slash_command: "triage"  # Shorthand: string directly specifies command name  
 
 permissions:
   contents: read
@@ -17,15 +18,14 @@ permissions:
 safe-outputs:
   add-labels:
     allowed:
-      - bug
-      - feature
+      - enhancement
+      - documentation
       - question
       - needs-info
-      - priority/p0
-      - priority/p1
-      - priority/p2
+      - complexity/low
+      - complexity/medium
+      - complexity/high
       - duplicate
-      - invalid
       - spam
     max: 4
   add-comment:
@@ -34,8 +34,6 @@ safe-outputs:
     max: 1
 
 timeout-minutes: 10
-source: githubnext/agentics/workflows/issue-triage.md@139fa09ef17cde4135e696ff8e7af09bc5ddfa6e
-source-sha: "139fa09ef17cde4135e696ff8e7af09bc5ddfa6e"
 ---
 
 # Issue Triage Assistant
@@ -57,9 +55,12 @@ repository context. Do not invent missing details.
 
 Decide whether the issue contains enough information for meaningful triage.
 
-For a bug, look for reproduction steps, expected and actual behavior, relevant
-logs or errors, and environment details. For a feature or task, look for the
-problem being solved, desired outcome, and enough scope to understand the request.
+For a bug, a version number should be provided, otherwise it is incomplete, and should be labeled `needs-info` if the version number is missing.
+Then, look for reproduction steps, expected and actual behavior, relevant
+logs or errors, and environment details. If version number is provided, 
+check if the issue might be fixed in a later version of the package.
+For a feature or task, look for the problem being solved, desired outcome, and enough scope to understand the request. 
+
 
 If essential details are missing:
 
@@ -67,29 +68,28 @@ If essential details are missing:
 - ask only the specific questions needed to proceed
 - do not guess a type, priority, or solution
 
-If the issue is clearly spam, gibberish, or a test submission, apply `spam` or
-`invalid` when available and explain the assessment briefly. Do not perform the
-remaining triage.
+If the issue is clearly spam, gibberish, or a test submission, apply `spam`
+and explain the assessment briefly. Do not perform the remaining triage.
 
 ## 3. Classify and prioritize
 
 ### Issue type
 
-If no issue type is set, choose the single best supported type, such as Bug,
+If no issue type is set, choose the single best supported type, one of Bug,
 Feature, or Task. Leave it unset when the content does not support a confident
 choice.
 
 ### Labels
 
 Choose only labels that already exist and are directly supported by the issue.
-Apply at most one type label and one priority label, plus `needs-info` or
+Apply at most one complexity label, plus `needs-info` or
 `duplicate` when appropriate.
 
-Use priority labels consistently:
+Use complexity labels consistently:
 
-- `priority/p0`: active security incident, severe data loss, or broad outage
-- `priority/p1`: major regression or blocker with no reasonable workaround
-- `priority/p2`: normal actionable work without immediate operational impact
+- `complexity/low`: minor issue with a straightforward resolution
+- `complexity/medium`: issue with moderate complexity requiring some investigation or coordination
+- `complexity/high`: issue with high complexity requiring significant investigation, coordination, or cross-team effort
 
 Labels can trigger other automation. Prefer leaving a label unset over applying
 one speculatively.
@@ -111,10 +111,10 @@ only on similar words in the title.
 Classify coding-agent suitability:
 
 - **Suitable**: requirements and success criteria are clear, and the scope is
-  self-contained.
+  self-contained and when complexity is judged to be low.
 - **Needs more info**: likely actionable after specific missing details arrive.
 - **Needs maintainer judgment**: requires product, policy, architecture, or
-  cross-team decisions.
+  cross-team decisions and when complexity is judged to be high.
 
 Suggest a focused next step when the evidence supports one. Do not turn triage
 into a speculative implementation plan.
@@ -131,7 +131,7 @@ Post one concise comment for maintainers:
 | Assessment | Result | Reasoning |
 |---|---|---|
 | Type | [type or unset] | [brief evidence] |
-| Priority | [priority or unset] | [brief evidence] |
+| Complexity | [complexity or unset] | [brief evidence] |
 | Coding agent | [suitability] | [brief evidence] |
 
 ### Similar issues
