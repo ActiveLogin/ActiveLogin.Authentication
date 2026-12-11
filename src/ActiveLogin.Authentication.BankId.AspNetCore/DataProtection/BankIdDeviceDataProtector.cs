@@ -11,4 +11,9 @@ internal class BankIdDeviceDataProtector : BankIdDataStateProtector<DeviceDataSt
         : base(dataProtectionProvider, new BankIdDeviceDataStateSerializer())
     {
     }
+
+    protected override Exception CreateUnprotectException()
+    {
+        return new BankIdDeviceDataUnprotectException();
+    }
 }
