@@ -23,7 +23,7 @@ public class AccountController : Controller
         var providers = schemes
             .Where(x => x.DisplayName != null)
             .Select(x => new ExternalProvider(x.DisplayName ?? x.Name, x.Name));
-        var sanitizedReturnUrl = System.Net.WebUtility.HtmlEncode(returnUrl);
+        var sanitizedReturnUrl = System.Net.WebUtility.UrlEncode(returnUrl);
         var viewModel = new AccountLoginViewModel(providers, sanitizedReturnUrl);
 
         return View(viewModel);
