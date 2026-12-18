@@ -9,7 +9,7 @@ There is one Api for the "App API" and one for the "Verify API".
 
 ## Sample usage
 
-The constructor for the api client takes an `HttpClient` and you need to configure that `HttpClient` with a `BaseAddress`, `Tls12`, client certificates etc. depending on your needs.
+The constructor for the api client takes an `HttpClient` and you need to configure that `HttpClient` with a `BaseAddress`, TLS 1.2 or newer, client certificates etc. depending on your needs.
 
 The clients have these public methods.
 

@@ -1639,7 +1639,7 @@ public class VerifyController : Controller
 
 We have separated the API-wrapper for BankID into a separate package so that you can use it in other scenarios we have not covered. They look like this and are both well documented using XML-comments.
 
-The constructor for these ApiClients takes an `HttpClient` and you need to configure that `HttpClient` with a `BaseAddress`, `Tls12`, client certificates etc. depending on your needs.
+The constructor for these ApiClients takes an `HttpClient` and you need to configure that `HttpClient` with a `BaseAddress`, TLS 1.2 or newer, client certificates etc. depending on your needs.
 
 For easy use the APIs you register the BankID services, select an environment etc. and then the APIs are ready to be injected using IoC.
 
