@@ -70,6 +70,7 @@ public class SignController : Controller
 
     [AllowAnonymous]
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Callback(string provider)
     {
         var result = await _bankIdSignService.GetSignResultAsync(provider);
