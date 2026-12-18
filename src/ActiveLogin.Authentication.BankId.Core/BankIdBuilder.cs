@@ -31,7 +31,8 @@ internal class BankIdBuilder : IBankIdBuilder
 
     private void ConfigureHttpClientHandlerForSsl(IServiceProvider sp, SocketsHttpHandler httpClientHandler)
     {
-        httpClientHandler.SslOptions.EnabledSslProtocols = SslProtocols.Tls12;
+        // Keep protocol selection explicit to prevent negotiating versions older than TLS 1.2.
+        httpClientHandler.SslOptions.EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;
 
         // From .NET 7 it seems as we have to implement this to get
         httpClientHandler.SslOptions.LocalCertificateSelectionCallback = (sender, host, certificates, certificate, issuers) => GetFirstCertificate(certificates)!;

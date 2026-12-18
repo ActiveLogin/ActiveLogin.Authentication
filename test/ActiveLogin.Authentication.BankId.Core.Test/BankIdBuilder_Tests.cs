@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Authentication;
 using System.Threading.Tasks;
 
 using ActiveLogin.Authentication.BankId.Api;
@@ -56,6 +57,48 @@ public class BankIdBuilderTests
         Assert.Equal(CollectStatus.Pending, firstCollectResponse.GetCollectStatus());
         Assert.Equal(CollectHintCode.NoClient, firstCollectResponse.GetCollectHintCode());
         Assert.Equal(CollectStatus.Complete, secondCollectResponse.GetCollectStatus());
+    }
+
+    [Fact]
+    public void ConfigureHttpClientHandlerForSsl_EnablesTls12AndTls13_ForBothApis()
+    {
+        var services = new ServiceCollection();
+        var builder = new BankIdBuilder(services);
+        var appApiProtocols = SslProtocols.None;
+        var verifyApiProtocols = SslProtocols.None;
+
+        builder.ConfigureAppApiHttpClientHandler((_, handler) => appApiProtocols = handler.SslOptions.EnabledSslProtocols);
+        builder.ConfigureVerifyApiHttpClientHandler((_, handler) => verifyApiProtocols = handler.SslOptions.EnabledSslProtocols);
+        builder.AfterConfiguration();
+
+        using var serviceProvider = services.BuildServiceProvider();
+        _ = serviceProvider.GetRequiredService<IBankIdAppApiClient>();
+        _ = serviceProvider.GetRequiredService<IBankIdVerifyApiClient>();
+
+        Assert.Equal(SslProtocols.Tls12 | SslProtocols.Tls13, appApiProtocols);
+        Assert.Equal(SslProtocols.Tls12 | SslProtocols.Tls13, verifyApiProtocols);
+    }
+
+    [Fact]
+    public void ConfigureHttpClientHandlerForSsl_AllowsOverrides_ForBothApis()
+    {
+        var services = new ServiceCollection();
+        var builder = new BankIdBuilder(services);
+        var appApiProtocols = SslProtocols.None;
+        var verifyApiProtocols = SslProtocols.None;
+
+        builder.ConfigureAppApiHttpClientHandler((_, handler) => handler.SslOptions.EnabledSslProtocols = SslProtocols.Tls13);
+        builder.ConfigureAppApiHttpClientHandler((_, handler) => appApiProtocols = handler.SslOptions.EnabledSslProtocols);
+        builder.ConfigureVerifyApiHttpClientHandler((_, handler) => handler.SslOptions.EnabledSslProtocols = SslProtocols.Tls13);
+        builder.ConfigureVerifyApiHttpClientHandler((_, handler) => verifyApiProtocols = handler.SslOptions.EnabledSslProtocols);
+        builder.AfterConfiguration();
+
+        using var serviceProvider = services.BuildServiceProvider();
+        _ = serviceProvider.GetRequiredService<IBankIdAppApiClient>();
+        _ = serviceProvider.GetRequiredService<IBankIdVerifyApiClient>();
+
+        Assert.Equal(SslProtocols.Tls13, appApiProtocols);
+        Assert.Equal(SslProtocols.Tls13, verifyApiProtocols);
     }
 
 }
