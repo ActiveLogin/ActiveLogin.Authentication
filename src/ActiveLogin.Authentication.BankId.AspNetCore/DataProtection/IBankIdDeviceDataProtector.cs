@@ -1,4 +1,3 @@
-using ActiveLogin.Authentication.BankId.AspNetCore.Models;
 using ActiveLogin.Authentication.BankId.AspNetCore.UserContext.Device.State;
 
 namespace ActiveLogin.Authentication.BankId.AspNetCore.DataProtection;

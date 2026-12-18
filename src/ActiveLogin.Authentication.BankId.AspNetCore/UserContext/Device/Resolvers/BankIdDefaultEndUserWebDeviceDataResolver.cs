@@ -54,7 +54,16 @@ public sealed class BankIdDefaultEndUserWebDeviceDataResolver(
 
     private bool TryGetDeviceIdentifier(out string deviceIdentifier)
     {
-        var persistedDeviceIdentifier = GetDeviceDataFromCookie();
+        DeviceDataState? persistedDeviceIdentifier;
+        try
+        {
+            persistedDeviceIdentifier = GetDeviceDataFromCookie();
+        }
+        catch (BankIdDeviceDataUnprotectException)
+        {
+            persistedDeviceIdentifier = null;
+        }
+
         if (persistedDeviceIdentifier == null)
         {
             deviceIdentifier = Guid.NewGuid().ToString();

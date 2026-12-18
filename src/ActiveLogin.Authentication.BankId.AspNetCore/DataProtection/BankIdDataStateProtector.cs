@@ -36,9 +36,14 @@ internal abstract class BankIdDataStateProtector<TModel>
 
         if (unprotected == null)
         {
-            throw new Exception(BankIdConstants.ErrorMessages.CouldNotUnprotect(typeof(TModel).Name));
+            throw CreateUnprotectException();
         }
 
         return unprotected;
+    }
+
+    protected virtual Exception CreateUnprotectException()
+    {
+        return new Exception(BankIdConstants.ErrorMessages.CouldNotUnprotect(typeof(TModel).Name));
     }
 }

@@ -1711,6 +1711,7 @@ The `*.AspNetCore` package will issue cookies to make the auth, sign and payment
 
 - Cookie: `__ActiveLogin.BankIdDeviceData`
   - This cookie is used to store the device data for the user and to ensure that the device data is persistent across requests.
+  - If the default web device resolver cannot unprotect the cookie, it replaces it with a new device identifier. The previous identifier cannot be recovered, which may affect BankID risk indication. Custom `IBankIdDeviceDataProtector` implementations should throw `BankIdDeviceDataUnprotectException` for unreadable data to enable this recovery.
 
 ___Note:___
 
@@ -1720,7 +1721,7 @@ ___Note:___
 
 All cookies issued by this package are **protected using ASP.NET Core Data Protection**. This means their contents are encrypted and tamper-proof.
 
-In certain environments (such as multi-instance deployments or containers) you may need to **configure Data Protection to use a persistent key store** (e.g., a shared file system, Azure Blob Storage, Redis, or SQL Server) so that cookies can be unprotected across app restarts or multiple instances.
+In certain environments (such as multi-instance deployments or containers) you may need to **configure Data Protection to use a persistent key store** (e.g., a shared file system, Azure Blob Storage, Redis, or SQL Server) so that cookies can be unprotected across app restarts or multiple instances. Instances must also use the same Data Protection application name. Recovery of the device data cookie does not recover other protected cookies or replace the need for shared, persistent keys.
 
 For guidance on configuring a persistent key store, see the official documentation: [Data Protection configuration overview](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-8.0).
 
